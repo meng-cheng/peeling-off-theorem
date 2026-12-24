@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this formalization and include the Git commit used for verification."
+title: "Peeling off the center: A Lean 4 formalization"
+type: software
+authors:
+  - family-names: Cheng
+    given-names: Meng
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - braided fusion categories
+  - Drinfeld centers
+  - anyon condensation
+  - formal verification

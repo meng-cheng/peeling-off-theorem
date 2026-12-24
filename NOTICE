@@ -1,0 +1,35 @@
+Peeling off the center
+Lean 4 formalization of the peeling-off theorem
+
+This project is distributed under the Apache License, Version 2.0.
+See LICENSE for the license text.
+
+Portions of the Schauenburg construction adapt code from the Canon library
+in Quantum topology in Lean, distributed under the Apache License, Version 2.0.
+https://github.com/formal-math-library/quantum-topology
+Revision 4934c65b02a1a91fbdcd7ddc4a69bfd1e335ccbf
+
+The following paths are relative to library/Canon/Lemmas/TensorCat/RightModule
+in that revision.
+
+  LocalHalfBraiding.lean -> PeelingOff/SchauenburgHalf.lean
+  LocalCentre.lean       -> PeelingOff/SchauenburgMonoidal.lean
+
+The adaptations descend a specified half-braiding in the center and compare
+two relative tensor products using their quotient maps.
+
+Upstream copyright and contributor notices for Quantum topology in Lean
+-----------------------------------------------------------------------
+
+Quantum topology in Lean
+Copyright 2026 Anthropic PBC
+
+The upstream project licenses code under Apache-2.0 and non-code text
+under CC BY 4.0, except where noted. The upstream contributor notice follows.
+
+This product includes contributions from the people below, under the same licences. David Jordan contributed
+STANDARD.md, tools/scrub_check.py, the choice of pinnacles and Lean files supplied to
+the library.
+Agnes Beaudry contributed audits behind tables in audit/, and a repair to the Lean. Nima Afkhami-Jeddi
+contributed audits behind tables in audit/. All three
+contributed the design and page template of wiki/.
