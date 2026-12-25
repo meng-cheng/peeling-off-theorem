@@ -2,9 +2,11 @@
 
 This repository contains a Lean 4 proof of the peeling-off conjecture for
 braided fusion categories over ℂ. The conjecture is stated in
-[*Note on proliferation transitions of non-Abelian anyons*](https://arxiv.org/abs/2608.20604).
+[*Note on proliferation transitions of non-Abelian anyons*](https://arxiv.org/abs/2608.20604),  and proved by Eric Rowell.
 
-The formalization is based on a variant of the proof given by Eric Rowell. It uses a centralizer argument and builds on the Canon library in
+The Lean formalization was developed by ChatGPT 6.3 Astra.
+It follows a variant of Eric Rowell’s proof, uses a centralizer argument,
+and builds on the Canon library in
 [Quantum topology in Lean](https://github.com/formal-math-library/quantum-topology).
 
 ## The theorem
