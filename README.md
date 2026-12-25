@@ -1,7 +1,7 @@
 # Peeling off the center in Lean 4
 
 This repository contains a Lean 4 proof of the peeling-off conjecture for
-braided fusion categories over $\mathbb C$. The conjecture is stated in
+braided fusion categories over ℂ. The conjecture is stated in
 [*Note on proliferation transitions of non-Abelian anyons*](https://arxiv.org/abs/2608.20604).
 
 The formalization is based on a variant of the proof given by Eric Rowell. It uses a centralizer argument and builds on the Canon library in
