@@ -18,7 +18,7 @@ underlying object
 
 $$
 A^\natural =
-  \bigoplus_{b \in \operatorname{Irr}(\mathcal B)}
+  \bigoplus_{b \in \mathrm{Irr}(\mathcal B)}
   \iota^-(b^\vee) \boxtimes j(b).
 $$
 
@@ -226,9 +226,9 @@ The independent strengthening in [SchauenburgDimension.lean](PeelingOff/Schauenb
 [SchauenburgEquivalence.lean](PeelingOff/SchauenburgEquivalence.lean) uses
 
 $$
-  \operatorname{FPdim}(\mathcal Z(\mathcal P_A))
-  = \frac{\operatorname{FPdim}(\mathcal P)^2}{\operatorname{FPdim}(A)^2}
-  = \operatorname{FPdim}(\mathcal D).
+  \mathrm{FPdim}(\mathcal Z(\mathcal P_A))
+  = \frac{\mathrm{FPdim}(\mathcal P)^2}{\mathrm{FPdim}(A)^2}
+  = \mathrm{FPdim}(\mathcal D).
 $$
 
 Thus `Schauenburg.K_isEquivalence` holds for the explicit K. The
