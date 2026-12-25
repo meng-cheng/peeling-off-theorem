@@ -1,0 +1,847 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in,footskip=25pt]{geometry}
+\usepackage[colorlinks, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+
+\numberwithin{equation}{section}
+
+% ---------------------------------------------------------------
+% Macros
+% ---------------------------------------------------------------
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\Z}{\mathcal{Z}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\Vect}{\mathrm{Vec}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Fr}{\mathrm{Fr}}
+\newcommand{\Forg}{\mathrm{Forg}}
+\newcommand{\Atil}{\widetilde{A}}
+\newcommand{\Anat}{A^{\natural}}
+
+% ---------------------------------------------------------------
+% Theorem environments
+% ---------------------------------------------------------------
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{fact}[theorem]{Fact}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{convention}[theorem]{Convention}
+\newtheorem{notation}[theorem]{Notation}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\tA}{\otimes_A}
+\newcommand{\tB}{\otimes_{\Atil}}
+\newcommand{\halfbr}{\overline{\gamma}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+
+\begin{document}
+
+\title[The peeling-off identity]{The peeling-off identity\\
+via the centralizer of the negative embedding}
+
+\begin{abstract}
+Let $\C$ be a non-degenerate braided fusion category and $\B\subseteq\C$
+a braided fusion subcategory. We give a short proof that condensing the
+diagonal algebra in $\Z(\B)\boxtimes\C$ gives back $\C$. We embed the local
+modules in $\Z(\C)$, compute their double braiding with the negative copy
+of $\C$ on free generators, and conclude by comparing Frobenius--Perron
+dimensions. This is the argument formalized in Lean~4.
+\end{abstract}
+
+\maketitle
+
+% ===============================================================
+\section{Statement}
+\label{sec:statement}
+% ===============================================================
+
+We work over $\CC$. Let $j\colon\B\hookrightarrow\C$ be a fully faithful
+braided tensor functor between braided fusion categories. We assume that
+$\C$ is non-degenerate, i.e.\ its M\"uger center is $\Vect$. We make no
+non-degeneracy assumption on $\B$. Tensor functors are $\CC$-linear, and
+we suppress associativity and unit constraints as in~\cite{EGNO15}.
+We write $J^F_{V,W}\colon F(V)\otimes F(W)\to F(V\otimes W)$ for
+the tensor structure of a functor $F$.
+
+Write $\B^{\rev}$ for $\B$ with braiding $c^{\rev}_{X,Y}=c^{-1}_{Y,X}$.
+Let $\iota^-_\B\colon\B^{\rev}\to\Z(\B)$ be the negative embedding
+(Convention~\ref{conv:center}). For the canonical connected \'etale
+algebra $A_\B$ in $\B^{\rev}\boxtimes\B$, put
+\begin{equation}\label{eq:Anat}
+  \cQ:=\Z(\B)\boxtimes\C,\qquad
+  \Anat:=(\iota^-_\B\boxtimes j)(A_\B)
+   \cong\bigoplus_{b\in\Irr(\B)}\iota^-_\B(b^*)\boxtimes j(b).
+\end{equation}
+Here $b$ ranges over representatives of the simple objects and $b^*$ is
+its right dual. We give the multiplication in~\S\ref{sec:algebras}.
+Write $\E_R^0$ for the local right $R$-modules in $\E$
+(Convention~\ref{conv:modules}).
+
+\begin{theorem}[Peeling off the center]\label{thm:main}
+There is a braided tensor equivalence
+\[
+  \cX:=\bigl(\Z(\B)\boxtimes\C\bigr)^0_{\Anat}\ \simeq\ \C .
+\]
+\end{theorem}
+
+This is the identity proposed in~\cite{Che}, with the two Deligne factors
+interchanged. In~\S\ref{sec:comparison} we compare the argument formalized
+in Lean with E.~Rowell's proof in Appendix~A of the forthcoming revision.
+
+\subsection*{Idea of the proof}
+We shall construct a fully faithful braided tensor functor
+$H\colon\cX\to\Z(\C)$ such that
+\begin{equation}\label{eq:goal}
+   H(\cX)\subseteq\iota^-_\C(\C)'=\iota^+_\C(\C).
+\end{equation}
+Since $\FPdim(\cX)=\FPdim(\C)$ by~\eqref{eq:dimension}, the inclusion is an equality.
+
+To construct $H$, we first absorb the diagonal algebra in
+$\cP=\B^{\rev}\boxtimes\C$, obtaining $\cP_A\simeq\C$. We then embed
+$\cX$ into the local modules over the positive lift of $A$ in $\Z(\cP)$.
+Schauenburg's construction sends these modules to $\Z(\cP_A)\simeq\Z(\C)$.
+The key calculation in~\S\ref{sec:negative} identifies the free modules
+that go to $\iota^-_\C(Y)$. This lets us check~\eqref{eq:goal} without
+splitting off a factor of $\C^{\rev}$.
+
+\begin{convention}[Half-braidings]\label{conv:center}
+We use the convention of the Lean library~\cite{Canon}. An object
+$(Z,\gamma)$ of $\Z(\E)$ has natural isomorphisms
+$\gamma_V\colon Z\otimes V\to V\otimes Z$ satisfying
+\[
+  \gamma_{V\otimes W}=(\id_V\otimes\gamma_W)(\gamma_V\otimes\id_W).
+\]
+The braiding of $(Z,\gamma)$ with $(Z',\gamma')$ is $\gamma_{Z'}$.
+Write $U_\E\colon\Z(\E)\to\E$ for the forgetful functor. If $\E$ is
+braided, the two canonical embeddings are
+\begin{align*}
+  \iota^+_\E\colon\E&\longrightarrow\Z(\E),
+       &X&\longmapsto (X,c_{X,-}),\\
+  \iota^-_\E\colon\E^{\rev}&\longrightarrow\Z(\E),
+       &X&\longmapsto (X,c^{-1}_{-,X}).
+\end{align*}
+Both are fully faithful and braided. We have $\Z(\E^{\rev})=\Z(\E)$ and
+$\iota^+_{\E^{\rev}}=\iota^-_\E$.
+\end{convention}
+
+For objects $M,N$ in a braided category write $M\perp N$ if
+$c_{N,M}c_{M,N}=\id_{M\otimes N}$. We write $\cS'$ for the full
+subcategory of objects centralizing every object of $\cS$.
+Images of fully faithful functors are understood to be replete.
+
+\begin{lemma}\label{lem:criterion}
+Let $H\colon\cX\to\Z(\C)$ be a fully faithful braided tensor functor
+between braided fusion categories. If $\FPdim(\C)\leq\FPdim(\cX)$ and
+$H(M)\perp\iota^-_\C(Y)$ for all $M\in\cX$ and $Y\in\C$, then
+$U_\C H\colon\cX\to\C$ is a braided tensor equivalence.
+\end{lemma}
+
+\begin{proof}
+Write $H(M)=(Z,\gamma)$. The double braiding in question is
+\[
+ Z\otimes Y\xrightarrow{\ \gamma_Y\ }Y\otimes Z
+     \xrightarrow{\ c^{-1}_{Z,Y}\ } Z\otimes Y .
+\]
+Thus $\gamma_Y=c_{Z,Y}$ for all $Y$. This proves the centralizer identity
+in~\eqref{eq:goal}. Every morphism between the underlying objects now
+commutes with their half-braidings by naturality of $c$. Hence $U_\C H$
+is full, and it is faithful and braided. It sends pairwise non-isomorphic simples
+to pairwise non-isomorphic simples and preserves their Frobenius--Perron
+dimensions. Summing the squares of these dimensions
+gives $\FPdim(\cX)\leq\FPdim(\C)$. Equality holds by hypothesis, so every
+simple object of $\C$ occurs in the image.
+\end{proof}
+
+% ===============================================================
+\section{The diagonal algebras and absorption}
+\label{sec:algebras}
+% ===============================================================
+
+\begin{definition}[Canonical algebra]\label{def:diagonal}
+For a bilinear tensor functor on pairs $R\colon\B\times\B\to\E$, braided
+for the reverse braiding on the first variable and the given braiding on
+the second, consider the coend
+\[
+  A_R=\int^{b\in\B} R(b^*,b)
+      \cong\bigoplus_{b\in\Irr(\B)}R(b^*,b).
+\]
+Write $i_b\colon R(b^*,b)\to A_R$ for its dinatural maps. For a simple
+representative this is the summand inclusion. In general, if
+$\sum_\alpha s_\alpha p_\alpha=\id_b$ is a decomposition into simples,
+with $s_\alpha\colon b_\alpha\to b$, then
+$i_b=\sum_\alpha i_{b_\alpha} R(s_\alpha^*,p_\alpha)$.
+The unit is $i_\one$ composed with the unit isomorphism of $R$, and
+the product is characterized by
+\begin{equation}\label{eq:coend}
+ m_R(i_b\otimes i_d)
+   =i_{d\otimes b}\,R(\id_{b^*\otimes d^*},c_{b,d})\,
+      J^R_{(b^*,b),(d^*,d)} .
+\end{equation}
+Here $(d\otimes b)^*=b^*\otimes d^*$ via the canonical duality isomorphism.
+For $R(b,d)=b\boxtimes d$ this is $A_\B$.
+\end{definition}
+
+Recall that an algebra $R$ is \emph{connected \'etale} if it is commutative
+and separable and $\Hom(\one,R)\cong\CC$.
+We use the standard fact that $A_\B$ is connected \'etale
+(see~\cite[\S3.2]{DMNO13} and the coend construction in~\cite{Canon}).
+The two pairings used below are induced by fully faithful braided
+tensor functors out of $\B^{\rev}\boxtimes\B$. Thus their images of $A_\B$
+are connected \'etale as well. Indeed, the bimodule splitting of $m$
+is preserved by a tensor functor, commutativity by braidedness and
+connectedness by full faithfulness.
+
+\begin{notation}\label{not:products}
+Put
+\[
+ \cP:=\B^{\rev}\boxtimes\C,\qquad
+ U\colon\C\to\cP,\quad U(X)=\one\boxtimes X,\qquad
+ A:=(\id_{\B^{\rev}}\boxtimes j)(A_\B).
+\]
+The product functors into $\cP$ and $\cQ$ are denoted by $S$ and $T$,
+respectively. Thus $A$ and $\Anat$ arise from the pairings
+$S(b,j(d))$ and $T(\iota^-_\B(b),j(d))$. In particular
+\begin{equation}\label{eq:diag-dim}
+ \FPdim(A)=\FPdim(\Anat)
+     =\sum_{b\in\Irr(\B)}\FPdim(b)^2=\FPdim(\B).
+\end{equation}
+\end{notation}
+
+\begin{convention}[Right modules]\label{conv:modules}
+Let $R=(R,m,u)$ be a connected \'etale algebra in a braided fusion
+category $\E$. Write $\E_R$ for the right modules. For $(N,\rho_N)$
+put $\lambda_N=\rho_N c_{R,N}$. The projection
+$\pi_{M,N}\colon M\otimes N\to M\otimes_R N$ is the coequalizer of
+$\rho_M\otimes\id_N$ and $\id_M\otimes\lambda_N$ on $M\otimes R\otimes N$.
+The right action comes from $N$. A module is \emph{local} if
+\[
+ \rho_N c_{R,N}c_{N,R}=\rho_N ,
+ \qquad\text{equivalently}\qquad
+ \lambda_N=\rho_N c_{N,R}^{-1}.
+\]
+The full subcategory $\E_R^0$ of local modules has braiding induced by
+$c_{M,N}$. The free functor $\Fr_R(W)=W\otimes R$ is tensor. Its
+tensorator $J^{\Fr}$ is determined by
+\begin{equation}\label{eq:free-tensor}
+ J^{\Fr}_{V,W}\,\pi_{\Fr_R(V),\Fr_R(W)}
+     =(\id_{V\otimes W}\otimes m)
+       (\id_V\otimes c_{R,W}\otimes\id_R).
+\end{equation}
+In particular the tensorator carries the tensor product of the two free
+generators to the free generator on $V\otimes W$.
+\end{convention}
+
+We recall the dimension formulas~\cite[Lemma~3.11 and
+Corollaries~3.30, 3.32]{DMNO13}. The category $\E_R$ is fusion of
+dimension $\FPdim(\E)/\FPdim(R)$. If $\E$ is non-degenerate, $\E_R^0$
+is non-degenerate and has dimension $\FPdim(\E)/\FPdim(R)^2$.
+The center of a fusion category is non-degenerate and has dimension
+the square of the dimension of the category~\cite{DGNO10,EGNO15}.
+In particular $\cQ$ is non-degenerate, and~\eqref{eq:diag-dim} gives
+\begin{equation}\label{eq:dimension}
+ \FPdim(\cX)=\frac{\FPdim(\cQ)}{\FPdim(\Anat)^2}
+           =\frac{\FPdim(\B)^2\FPdim(\C)}{\FPdim(\B)^2}
+           =\FPdim(\C).
+\end{equation}
+
+\begin{proposition}[Absorption]\label{prop:absorb}
+The tensor functor $E=\Fr_A U\colon\C\to\cP_A$ is an equivalence.
+\end{proposition}
+
+\begin{proof}
+By the free module adjunction,
+\begin{align*}
+  \Hom_{\cP_A}(EX,EY)
+     &\cong\Hom_\cP(UX,UY\otimes A)\\
+     &\cong\bigoplus_{b\in\Irr(\B)}
+         \Hom_\B(\one,b^*)\otimes\Hom_\C(X,Y\otimes j(b))\\
+     &\cong\Hom_\C(X,Y).
+\end{align*}
+Only $b=\one$ contributes. Under the adjunction $E(f)$ corresponds to
+$(\id_{UY}\otimes u)U(f)$, where $u$ is the unit of $A$. Thus the
+map on Hom spaces is an isomorphism. Moreover
+\[
+  \FPdim(\cP_A)
+     =\frac{\FPdim(\B)\FPdim(\C)}{\FPdim(A)}=\FPdim(\C).
+\]
+As in Lemma~\ref{lem:criterion}, full faithfulness and equality of
+dimensions imply essential surjectivity.
+\end{proof}
+
+\begin{remark}\label{rem:completion}
+In Lean the Hom and dimension calculations first give an equivalence
+with the idempotent completion of the free modules. This completion
+is linearly equivalent to $\cP_A$ since every right module is a retract
+of a free one. Indeed, if $s\colon A\to A\otimes A$ splits multiplication
+as a bimodule map, then $(\rho_M\otimes\id_A)(\id_M\otimes su)$ is a
+right module section of $\rho_M\colon M\otimes A\to M$. We transfer the
+underlying equivalence in this way. To obtain the tensorator
+in~\eqref{eq:free-tensor}, we apply the free module construction
+of~\cite{Canon} with the reverse braiding. This replaces the crossing
+$c^{-1}_{W,A}$ by $c_{A,W}$.
+\end{remark}
+
+% ===============================================================
+\section{Embedding the local modules}
+\label{sec:embedding}
+% ===============================================================
+
+Let $\Atil=\iota^+_\cP(A)$ and put $\D=\Z(\cP)^0_{\Atil}$.
+Since $\iota^+_\cP$ is fully faithful and braided, $\Atil$ is connected
+\'etale. Thus $\D$ is a non-degenerate braided fusion category, even
+when $\cP$ is degenerate. We use twice the following result.
+
+\begin{fact}[{\cite[Corollary~3.26]{DMNO13}}]\label{fact:ff}
+A braided tensor functor between braided fusion categories whose source
+is non-degenerate is fully faithful.
+\end{fact}
+
+\begin{proposition}\label{prop:ambient}
+There is a fully faithful braided tensor functor
+$F\colon\cQ\to\Z(\cP)$ such that
+\begin{enumerate}
+\item[(a)] $F(\Anat)\cong\Atil$ as algebras,
+\item[(b)] $F(W)\perp\iota^-_\cP(UY)$ for all $W\in\cQ$ and $Y\in\C$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $(Z,\gamma)\in\Z(\B)=\Z(\B^{\rev})$ and $X\in\C$, set
+\[
+ F\bigl((Z,\gamma)\boxtimes X\bigr)
+   =\bigl(Z\boxtimes X,\ \delta\bigr),\qquad
+ \delta_{b\boxtimes Y}=\gamma_b\boxtimes c_{X,Y}.
+\]
+We have identified tensor products of pairs by the tensor structure
+of $S$. Naturality and the half-braiding axiom hold factorwise. They
+extend to all of $\cP$ since morphisms between pairs are sums of pure
+tensors and every object is a sum of pairs. Likewise the resulting
+bilinear functor on pairs extends to $\cQ$. Its tensor structure is
+induced by the one on pairs, and it preserves the braiding since the
+crossing in each factor is the prescribed one. Fact~\ref{fact:ff}
+applies since $\cQ$ is non-degenerate.
+
+For (a), the equality $\iota^-_\B=\iota^+_{\B^{\rev}}$ gives
+\begin{equation}\label{eq:restriction}
+ F\bigl(\iota^-_\B(b)\boxtimes X\bigr)
+       \cong\iota^+_\cP(b\boxtimes X).
+\end{equation}
+Indeed, the two half-braidings at $d\boxtimes Y$ are both
+$c^{-1}_{d,b}\boxtimes c_{X,Y}$. The identification is monoidal in
+$(b,X)$, as its underlying map on pairs is the identity after the
+tensor identifications above. Set $X=j(d)$ in~\eqref{eq:restriction}.
+The resulting monoidal isomorphism of pairings induces an isomorphism
+\[
+ i\colon F(\Anat)\xrightarrow{\ \sim\ }\iota^+_\cP(A).
+\]
+To check the algebra structure, take the isomorphism on each summand
+$(b^*,b)$. Naturality and the formula for $i_b$ in
+Definition~\ref{def:diagonal} show that the same comparison holds for
+every $b$, in particular for $d\otimes b$. Monoidality identifies the
+tensorators in~\eqref{eq:coend} and naturality identifies the two maps
+induced by $c_{b,d}$. Thus $i$ preserves multiplication. The comparison
+at the unit gives the unit identity.
+
+For (b), take $b=\one$ in the formula for $\delta$. The crossing of
+$(Z,\gamma)$ with the unit is the identity. Hence at $UY$ the crossing
+is $\id_Z\boxtimes c_{X,Y}$, which is cancelled by the crossing of
+$\iota^-_\cP(UY)$ in the opposite direction. This proves (b) on pairs,
+and hence on their sums.
+\end{proof}
+
+For $Y\in\C$ write
+\begin{equation}\label{eq:negative}
+   Z_Y:=\iota^-_\cP(UY),\qquad
+   L(Y):=\Fr_{\Atil}(Z_Y)=Z_Y\otimes\Atil .
+\end{equation}
+Since $Z_Y$ and $\Atil$ lie in the negative and positive copies of $\cP$,
+respectively, $Z_Y\perp\Atil$. By~\cite[Lemma~3.15]{DMNO13} the free
+module $L(Y)$ is therefore local.
+
+\begin{proposition}\label{prop:local}
+The functor $F$ induces a fully faithful braided tensor functor
+$J\colon\cX\to\D$. For every $M\in\cX$ and $Y\in\C$ we have
+\begin{equation}\label{eq:central}
+                  J(M)\perp L(Y)\qquad\text{in }\D .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+\emph{The lift.} Let $i$ be the algebra isomorphism of
+Proposition~\ref{prop:ambient}. Give $F(M)$ the action
+\[
+ F(M)\otimes\Atil
+ \xrightarrow{\ \id\otimes i^{-1}\ }F(M)\otimes F(\Anat)
+ \xrightarrow{\ J^F_{M,\Anat}\ } F(M\otimes\Anat)
+ \xrightarrow{\ F(\rho_M)\ }F(M).
+\]
+The action axioms follow from those of $\rho_M$ since $i$ is an algebra
+map. Braidedness of $F$ transports the locality equation. On morphisms
+put $J(f)=F(f)$. Any map of the transported modules has a unique lift
+to a morphism in $\cQ$ by full faithfulness of $F$. Cancelling $i^{-1}$
+and the tensorator in its action equation shows that the lift is
+$\Anat$-linear.
+
+The unit comparison is $i^{-1}$. The tensor comparison satisfies
+\begin{equation}\label{eq:transport}
+  \Phi^J_{M,N}\,\pi_{J(M),J(N)}
+              = F(\pi_{M,N})\, J^F_{M,N}.
+\end{equation}
+Indeed, $F$ is exact by semisimplicity. After identifying $F(\Anat)$
+with $\Atil$, it carries the two arrows defining the relative tensor product
+to the corresponding two arrows for $J(M),J(N)$. For the second arrow
+this uses braidedness to identify the left actions. Thus $F(\pi_{M,N})J^F_{M,N}$
+and $\pi_{J(M),J(N)}$ are coequalizers of the same pair. This gives the
+isomorphism $\Phi^J_{M,N}$ in~\eqref{eq:transport}.
+Compatibility with the right action follows from the action on the second
+factor. Precomposing with the quotient projections reduces the tensor
+functor axioms and braidedness to the corresponding identities for $F$.
+
+\emph{Centralization on free generators.} Let $N=J(M)$, $Z=Z_Y$, and
+let $\eta_Z\colon Z\to L(Y)$ be the free generator in $\Z(\cP)$.
+The composite
+\[
+  Z\otimes N\xrightarrow{\ \eta_Z\otimes\id_N\ }
+  L(Y)\otimes N\xrightarrow{\ \pi_{L(Y),N}\ } L(Y)\tB N
+\]
+is an isomorphism in $\Z(\cP)$. Its inverse is induced by
+$\id_Z\otimes\lambda_N$ on $Z\otimes\Atil\otimes N$.
+The braiding of local modules is induced by the ambient braiding.
+Consequently the double braiding on $L(Y)\tB N$, precomposed with
+this isomorphism, is
+\[
+  \pi_{L(Y),N}(\eta_Z\otimes\id_N)c_{N,Z}c_{Z,N}
+      =\pi_{L(Y),N}(\eta_Z\otimes\id_N).
+\]
+Here we used naturality at $\eta_Z$ and
+Proposition~\ref{prop:ambient}(b) for the underlying object of $M$.
+This proves~\eqref{eq:central}.
+\end{proof}
+
+% ===============================================================
+\section{The Schauenburg comparison}
+\label{sec:schauenburg}
+% ===============================================================
+
+We need only the fully faithful functor in Schauenburg's theorem
+(see~\cite[Corollary~4.5]{Sch01} and~\cite[Theorem~3.20]{DMNO13}).
+We give its construction to fix the half-braiding used in~\S\ref{sec:negative}.
+In this section $\cP$ may be any braided fusion category and $A$ any
+connected \'etale algebra in $\cP$. As before $\Atil=\iota^+_\cP(A)$
+and $\D=\Z(\cP)^0_{\Atil}$.
+
+\begin{proposition}\label{prop:K}
+There is a fully faithful braided tensor functor
+\[
+ K\colon\D\longrightarrow\Z(\cP_A).
+\]
+For $((M,\gamma),\rho_M)\in\D$, the underlying right module of its
+image is $(M,\rho_M)$. Its half-braiding at a right $A$-module $V$ is
+characterized by
+\begin{equation}\label{eq:descent}
+ \halfbr_V\,\pi_{M,V}=\pi_{V,M}\,\gamma_V,\qquad
+ \halfbr_V\colon M\tA V\xrightarrow{\ \sim\ }V\tA M .
+\end{equation}
+On the right of~\eqref{eq:descent} we evaluate $\gamma$ at the underlying
+object of $V$ in $\cP$.
+\end{proposition}
+
+\begin{proof}
+\emph{Descent.} The action $\rho_M$ is a morphism in $\Z(\cP)$, and $M$
+is local in that category.
+The first condition gives
+\begin{equation}\label{eq:action}
+ \gamma_V(\rho_M\otimes\id_V)
+   =(\id_V\otimes\rho_M)(\gamma_V\otimes\id_A)
+                           (\id_M\otimes c_{A,V}).
+\end{equation}
+The second gives
+\begin{equation}\label{eq:locality}
+ \rho_M c_{A,M}\gamma_A=\rho_M,\qquad
+ \lambda_M=\rho_M c_{A,M}=\rho_M\gamma_A^{-1}.
+\end{equation}
+Here $V$ is an arbitrary right module and $\gamma_V$ need not equal $c_{M,V}$.
+
+Put $p=\pi_{M,V}$ and $q=\pi_{V,M}$. Naturality at $\rho_V$ and
+the half-braiding axiom give
+\begin{align}
+ q\gamma_V(\id_M\otimes\rho_V)
+   &=q(\rho_V\otimes\id_M)(\id_V\otimes\gamma_A)
+                                      (\gamma_V\otimes\id_A)\notag\\
+   &=q(\id_V\otimes\rho_M)(\gamma_V\otimes\id_A).
+                                      \label{eq:linear}
+\end{align}
+For the second equality use the balancing of $q$ followed by
+$\lambda_M\gamma_A=\rho_M$. Precomposing~\eqref{eq:linear} with
+$\id_M\otimes c_{A,V}$ and applying~\eqref{eq:action} yields
+\[
+ q\gamma_V(\id_M\otimes\lambda_V)
+          =q\gamma_V(\rho_M\otimes\id_V).
+\]
+Thus $q\gamma_V$ descends through $p$, and~\eqref{eq:linear} gives
+right $A$-linearity of the descended map.
+
+For the inverse we compute
+\begin{align*}
+ p\gamma_V^{-1}(\rho_V\otimes\id_M)
+  &=p(\id_M\otimes\rho_V)(\gamma_V^{-1}\otimes\id_A)
+                               (\id_V\otimes\gamma_A^{-1})\\
+  &=p(\rho_M\otimes\id_V)(\id_M\otimes c_{A,V}^{-1})
+           (\gamma_V^{-1}\otimes\id_A)(\id_V\otimes\gamma_A^{-1})\\
+  &=p\gamma_V^{-1}(\id_V\otimes\lambda_M).
+\end{align*}
+The first equality uses naturality, the second uses balancing of $p$,
+and the third follows from~\eqref{eq:action} and~\eqref{eq:locality}. Hence
+$p\gamma_V^{-1}$ descends through $q$. The two descended maps are inverse
+since $p$ and $q$ are epimorphisms.
+
+\emph{The half-braiding.} Naturality follows from~\eqref{eq:descent}
+by precomposing with $p$. For the hexagon precompose with the projection
+from $M\otimes V\otimes W$ onto $M\tA(V\tA W)$. On one side one obtains
+$\gamma_{V\otimes W}$ followed by the projection onto $(V\tA W)\tA M$,
+using naturality at $\pi_{V,W}$. On the other side one obtains
+$(\id_V\otimes\gamma_W)(\gamma_V\otimes\id_W)$ followed by the same
+projection. These agree. All the projections used here remain epic
+after tensoring. The same argument at a morphism of $\D$ shows that
+its underlying module map commutes with the descended half-braidings.
+This defines $K$.
+
+\emph{The tensor structure.} Denote by $\Forg\colon\D\to\cP_A$
+the functor forgetting the half-braiding. The left action used to form
+$M\tB N$ in $\Z(\cP)$ becomes $\rho_N c_{A,N}$ in $\cP$ since $\Atil$
+has the positive half-braiding. The functor $U_\cP$ is exact and hence
+preserves the defining coequalizer. We obtain natural module isomorphisms
+\begin{equation}\label{eq:K-tensor}
+ \begin{split}
+ \Phi_{M,N}\colon\Forg(M)\tA\Forg(N)&\xrightarrow{\ \sim\ }\Forg(M\tB N),\\
+ \Phi_{M,N}\,\pi_{\Forg(M),\Forg(N)}&=U_\cP(\pi_{M,N}).
+ \end{split}
+\end{equation}
+The unit comparison is the identity on $A$. These maps satisfy the
+tensor axioms by uniqueness on the quotient projections.
+
+To see that $\Phi_{M,N}$ is central, evaluate at a right module $V$
+and precompose with the projection from $M\otimes N\otimes V$.
+By~\eqref{eq:descent} and~\eqref{eq:K-tensor} the required equality
+becomes
+\[
+ \gamma^{M\tB N}_V(\pi_{M,N}\otimes\id_V)
+   =(\id_V\otimes\pi_{M,N})(\gamma^M_V\otimes\id_N)
+                              (\id_M\otimes\gamma^N_V)
+\]
+followed by a quotient projection. This holds since $\pi_{M,N}$ is
+a morphism in the center. For the unit one uses
+$\rho_V c_{A,V}=\lambda_V$. Finally, at $V=\Forg(N)$,
+\eqref{eq:descent} is precisely the formula for the braiding on local
+modules under~\eqref{eq:K-tensor}. Thus $K$ is braided.
+Since $\D$ is non-degenerate, Fact~\ref{fact:ff} proves full faithfulness.
+\end{proof}
+
+\begin{remark}\label{rem:equiv}
+One can recover essential surjectivity separately. Indeed,
+\[
+ \FPdim\bigl(\Z(\cP_A)\bigr)
+    =\frac{\FPdim(\cP)^2}{\FPdim(A)^2}
+    =\frac{\FPdim\bigl(\Z(\cP)\bigr)}{\FPdim(\Atil)^2}
+    =\FPdim(\D).
+\]
+This proves the equivalence for the positive lift of $A$. Only
+Proposition~\ref{prop:K} is needed below.
+\end{remark}
+
+% ===============================================================
+\section{Identifying the negative copy of \texorpdfstring{$\C$}{C}}
+\label{sec:negative}
+% ===============================================================
+
+Return to Notation~\ref{not:products}. By Proposition~\ref{prop:absorb}
+the tensor equivalence $E\colon\C\to\cP_A$ induces a braided equivalence
+$\Z(E)\colon\Z(\C)\to\Z(\cP_A)$. Fix a monoidal quasi-inverse of $E$
+and put
+\[
+ G=\Z(E^{-1})\circ K\colon\D\longrightarrow\Z(\C).
+\]
+Recall $Z_X=\iota^-_\cP(UX)$ and $L(X)=Z_X\otimes\Atil$ from
+\eqref{eq:negative}. The following calculation is the reason for keeping
+track of the tensor structure of $E$.
+
+\begin{lemma}\label{lem:negative}
+For every $X\in\C$ there is an isomorphism
+$G(L(X))\cong\iota^-_\C(X)$ in $\Z(\C)$.
+\end{lemma}
+
+\begin{proof}
+Forgetting the half-braiding of $K(L(X))$ gives $UX\otimes A$ with
+action $\id_{UX}\otimes m$. Thus we have a canonical isomorphism of
+right $A$-modules
+\[
+ f_X\colon\Forg(L(X))\xrightarrow{\ \sim\ }E(X)
+\]
+which is the identity on underlying objects. Use $f_X$ to write the
+half-braiding of $K(L(X))$ as $s_V\colon EX\tA V\to V\tA EX$.
+We claim that
+\begin{equation}\label{eq:transport-negative}
+ J^E_{Y,X}\,s_{EY}=E(c^{-1}_{Y,X})\,J^E_{X,Y}
+     \qquad(X,Y\in\C).
+\end{equation}
+
+\emph{Free generators.} Put $e_X=\id_{UX}\otimes u\colon UX\to EX$
+and
+\[
+  e_{X,Y}=\pi_{EX,EY}(e_X\otimes e_Y)
+             \colon UX\otimes UY\longrightarrow EX\tA EY .
+\]
+By~\eqref{eq:free-tensor} we have
+\begin{equation}\label{eq:gens}
+      J^E_{X,Y}\,e_{X,Y}=e_{X\otimes Y}\,J^U_{X,Y}.
+\end{equation}
+Consequently two module maps out of $EX\tA EY$ agree if they agree
+after precomposition with $e_{X,Y}$. Indeed, $J^E_{X,Y}$ identifies
+the source with a free module, and $J^U_{X,Y}$ is an isomorphism.
+
+\emph{The crossing.} Let $\gamma^X$ be the half-braiding of the
+underlying object of $L(X)$ in $\Z(\cP)$. The free generator
+$Z_X\to L(X)$ is a morphism in $\Z(\cP)$ whose underlying map is $e_X$.
+Evaluating this morphism at $UY$ gives
+\[
+   \gamma^X_{UY}(e_X\otimes\id_{UY})
+        =(\id_{UY}\otimes e_X)c^{-1}_{UY,UX}.
+\]
+By naturality in $e_Y$ and~\eqref{eq:descent},
+\begin{align*}
+ s_{EY}e_{X,Y}
+   &=\pi_{EY,EX}\gamma^X_{EY}(e_X\otimes e_Y)\\
+   &=\pi_{EY,EX}(e_Y\otimes e_X)c^{-1}_{UY,UX}
+    =e_{Y,X}c^{-1}_{UY,UX}.
+\end{align*}
+Composing with $J^E_{Y,X}$ we obtain
+\begin{align*}
+ J^E_{Y,X}s_{EY}e_{X,Y}
+  &=e_{Y\otimes X}J^U_{Y,X}c^{-1}_{UY,UX}\\
+  &=e_{Y\otimes X}U(c^{-1}_{Y,X})J^U_{X,Y}\\
+  &=E(c^{-1}_{Y,X})J^E_{X,Y}e_{X,Y}.
+\end{align*}
+The second equality uses braidedness of $U$, and the last uses naturality
+of the free generator and~\eqref{eq:gens}. This proves
+\eqref{eq:transport-negative}.
+
+\emph{Transport.} The half-braiding of $\Z(E)(\iota^-_\C X)$ at $EY$
+is, by definition,
+\[
+ EX\tA EY\xrightarrow{\ J^E_{X,Y}\ }E(X\otimes Y)
+ \xrightarrow{\ E(c^{-1}_{Y,X})\ }E(Y\otimes X)
+ \xrightarrow{\ (J^E_{Y,X})^{-1}\ }EY\tA EX .
+\]
+Thus~\eqref{eq:transport-negative} says precisely that $f_X$ commutes
+with the half-braidings at $EY$. Every right module is isomorphic to
+some $EY$ by absorption. Naturality therefore makes $f_X$ an isomorphism
+$K(L(X))\cong\Z(E)(\iota^-_\C X)$ in the center. Applying
+$\Z(E^{-1})$ proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take the composite
+\[
+ H\colon\cX\xrightarrow{\ J\ }\D
+    \xrightarrow{\ K\ }\Z(\cP_A)
+    \xrightarrow{\ \Z(E^{-1})\ }\Z(\C).
+\]
+It is fully faithful and braided by Propositions~\ref{prop:local}
+and~\ref{prop:K} and the equivalence of centers. For every $M\in\cX$
+and $Y\in\C$, applying $G$ to~\eqref{eq:central} gives
+\[
+   H(M)\perp G(L(Y)),\qquad G(L(Y))\cong\iota^-_\C(Y).
+\]
+Here the isomorphism is Lemma~\ref{lem:negative}. By~\eqref{eq:dimension}
+the dimensions of $\cX$ and $\C$ agree. Lemma~\ref{lem:criterion} now
+gives the desired braided equivalence $U_\C H\colon\cX\to\C$.
+\end{proof}
+
+\begin{remark}
+We used non-degeneracy of $\C$ to deduce non-degeneracy of $\cQ$, both
+for the dimension formula~\eqref{eq:dimension} and for full faithfulness
+of $F$. The centralizer identity in Lemma~\ref{lem:criterion} holds for
+any braided category. To apply it, the objectwise isomorphisms of
+Lemma~\ref{lem:negative} suffice.
+\end{remark}
+
+% ===============================================================
+\section*{Correspondence with the formalization}
+% ===============================================================
+
+In the namespace \lean{PeelingOff}, the theorem \lean{peelingOff j T}
+proves \lean{PeelingOffStatement j T}. Unfolding the latter gives
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\lean{HasTrivialMugerCenter C $\to$}\\
+\quad\lean{IsBraidedEquivalent $\CC$}\\
+\qquad\lean{(LocalMod (canonicalAlgebra (negative B) j T)) C}
+\end{tabular}
+\end{center}
+Here $T$ realizes the product $\Z(\B)\boxtimes\C$.
+The theorem \lean{peelingOff\_box} uses the Deligne product constructed
+in~\cite{Canon}. Both versions construct $\B^{\rev}\boxtimes\C$ internally.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}ll@{}}
+\hline
+\emph{Result} & \emph{Lean declaration}\\
+\hline
+Lemma~\ref{lem:criterion} & \lean{equivalence\_of\_central\_embedding}\\
+Equation~\eqref{eq:dimension} & \lean{local\_dimension}\\
+Proposition~\ref{prop:absorb} & \lean{rightAbsorption\_tensor}\\
+Proposition~\ref{prop:ambient} & \lean{exists\_ambient\_embedding}\\
+Proposition~\ref{prop:local} & \lean{exists\_local\_embedding}\\
+Equation~\eqref{eq:descent} & \lean{Schauenburg.tensor$\pi$\_half}\\
+Proposition~\ref{prop:K} & \lean{Schauenburg.K\_full\_faithful}\\
+Remark~\ref{rem:equiv} & \lean{Schauenburg.equivalence}\\
+Equation~\eqref{eq:transport-negative} & \lean{Schauenburg.freeNegative\_transport}\\
+Lemma~\ref{lem:negative} & \lean{Schauenburg.hasNegativeComparison}\\
+Theorem~\ref{thm:main} & \lean{peelingOff}\\
+\hline
+\end{tabular}
+\end{center}
+
+% ===============================================================
+\section{Comparison with Appendix A}
+\label{sec:comparison}
+% ===============================================================
+
+Rowell works over an algebraically closed field of characteristic zero.
+Here we take the field to be $\CC$ and interchange the Deligne factors.
+Thus $X\boxtimes\one$ becomes $U(X)=\one\boxtimes X$. Both proofs use
+$\gamma_V\colon Z\otimes V\to V\otimes Z$ and $\lambda_M=\rho_M c_{A,M}$,
+so the tensor structure on the absorption equivalence $E$ is the same.
+
+\subsection*{The diagonal algebra}
+Appendix~A takes $I_\B(\one)$, where $I_\B$ is right adjoint to
+$T_\B(X\boxtimes Y)=X\otimes Y$. Let $\sigma$ interchange the factors.
+The braiding $c_{Y,X}$ identifies $T_\B\sigma$ monoidally with
+\[
+ D\colon\B^{\rev}\boxtimes\B\to\B,\qquad
+ D(X\boxtimes Y)=X\otimes Y,\qquad
+ J^D_{(X,Y),(X',Y')}=\id_X\otimes c_{Y,X'}\otimes\id_{Y'}.
+\]
+Indeed, the central lift $\iota^+_\B(Y)\otimes\iota^-_\B(X)$ gives the
+crossing $c^{-1}_{Y',X}$ in $T_\B\sigma$, which cancels with $c_{Y',X}$
+upon expanding $c_{Y\otimes Y',X\otimes X'}$.
+
+Put $I=\sigma^{-1}I_\B$, so that $D$ is left adjoint to $I$.
+Let $a_b\colon b^*\boxtimes b\to I(\one)$ correspond to evaluation
+$\mathrm{ev}_b$ under this adjunction. For simple $X,Y$ we have
+\[
+ \Hom(X\boxtimes Y,I(\one))\cong\Hom_\B(X\otimes Y,\one)
+     \cong\Hom_\B(X,Y^*).
+\]
+Thus the $a_b$ for simple $b$ give an isomorphism
+$\alpha\colon A_\B\to I(\one)$. By dinaturality $\alpha i_b=a_b$
+for all $b$. By the lax monoidal structure of $I$, the product of
+$a_b$ and $a_d$ is adjoint to
+\[
+ (\mathrm{ev}_b\otimes\mathrm{ev}_d)
+    (\id_{b^*}\otimes c_{b,d^*}^{-1}\otimes\id_d)
+ =\mathrm{ev}_{d\otimes b}
+    (\id_{b^*\otimes d^*}\otimes c_{b,d}).
+\]
+The equality follows by expanding $c_{b,d^*\otimes d}$ and using
+naturality at $\mathrm{ev}_d$. By~\eqref{eq:coend} the last expression
+is adjoint to $\alpha m_{A_\B}(i_b\otimes i_d)$. The unit corresponds
+to $\mathrm{ev}_\one$. Hence $\alpha$ and its images in $\cP$ and $\cQ$
+are algebra isomorphisms.
+
+\subsection*{The two centralizer arguments}
+Rowell factors $\Z(\cP)$ as
+$\C^{\rev}\boxtimes\Z(\B)\boxtimes\C$, ordering the factors so that
+$\Atil$ corresponds to $\one\boxtimes\Anat$. Condensing in the last
+two factors and applying Schauenburg's equivalence gives
+\[
+ \C^{\rev}\boxtimes\cX \simeq \D
+   \xrightarrow[\sim]{\,G=\Z(E^{-1})\circ K\,} \Z(\C).
+\]
+Here $X\boxtimes\one_{\cX}$ corresponds to $L(X)$, since the unit of
+$\cX$ is the regular module $\Anat$. Both proofs compute the
+half-braiding of $K(L(X))$ at $E(Y)$ on free generators.
+Equation~\eqref{eq:transport-negative} writes the calculation in
+Appendix~A with the tensorators displayed. Thus $G(L(X))\cong
+\iota^-_\C(X)$, and taking M\"uger centralizers identifies
+$\one\boxtimes\cX$ with $\iota^+_\C(\C)$.
+
+Under this factorization $F(W)\cong\one\boxtimes W$, since the
+$\C$-component of the half-braiding in Proposition~\ref{prop:ambient}
+is positive. Transporting the action gives $J(M)\cong\one\boxtimes M$.
+Thus $H=GJ$ is the restriction of Rowell's equivalence to the second
+factor, up to braided monoidal isomorphism.
+
+The formalized proof constructs this restriction directly.
+Applying $G$ to~\eqref{eq:central} and using Lemma~\ref{lem:negative} gives
+\[
+ H(\cX)\subseteq\iota^-_\C(\C)'=\iota^+_\C(\C).
+\]
+The dimension calculation~\eqref{eq:dimension} makes this an equality.
+Thus one can dispense with both the factorization of $\Z(\cP)$ and the
+splitting of $\C^{\rev}$ through condensation. Full faithfulness of $K$
+suffices, as observed in Remark~\ref{rem:equiv}.
+
+\begin{thebibliography}{DMNO13}
+
+\bibitem[Che]{Che}
+M.~Cheng, \emph{Note on proliferation transitions of non-Abelian anyons},
+\href{https://arxiv.org/abs/2608.20604}{arXiv:2608.20604}.
+The forthcoming revision includes Appendix~A by E.~Rowell.
+
+\bibitem[DGNO10]{DGNO10}
+V.~Drinfeld, S.~Gelaki, D.~Nikshych, V.~Ostrik,
+\emph{On braided fusion categories I},
+Selecta Math.\ (N.S.) \textbf{16} (2010), 1--119.
+
+\bibitem[DMNO13]{DMNO13}
+A.~Davydov, M.~M\"uger, D.~Nikshych, V.~Ostrik,
+\emph{The Witt group of non-degenerate braided fusion categories},
+J.\ reine angew.\ Math.\ \textbf{677} (2013), 135--177.
+Numbering as in \href{https://arxiv.org/abs/1009.2117v2}{arXiv:1009.2117v2}.
+
+\bibitem[EGNO15]{EGNO15}
+P.~Etingof, S.~Gelaki, D.~Nikshych, V.~Ostrik,
+\emph{Tensor categories}, Mathematical Surveys and Monographs \textbf{205},
+Amer.\ Math.\ Soc., 2015.
+
+\bibitem[Sch01]{Sch01}
+P.~Schauenburg, \emph{The monoidal center construction and bimodules},
+J.\ Pure Appl.\ Algebra \textbf{158} (2001), 325--346.
+
+\bibitem[Canon]{Canon}
+\emph{Quantum topology in Lean}, Canon library,
+\href{https://github.com/formal-math-library/quantum-topology/tree/4934c65b02a1a91fbdcd7ddc4a69bfd1e335ccbf/library}{revision \texttt{4934c65}}.
+For the construction of the diagonal algebra see
+\href{https://github.com/formal-math-library/quantum-topology/blob/4934c65b02a1a91fbdcd7ddc4a69bfd1e335ccbf/library/Canon/Lemmas/ModularExtension/Mext/CanonicalAlgebra.lean}{\texttt{CanonicalAlgebra.lean}}.
+
+\end{thebibliography}
+
+\end{document}
+

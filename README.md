@@ -1,10 +1,10 @@
 # Peeling off the center in Lean 4
 
-This repository formalizes the peeling-off theorem for braided fusion categories
-over $\mathbb C$. The theorem appears in
-[Meng Cheng, *Note on proliferation transitions of non-Abelian anyons*](https://arxiv.org/abs/2608.20604),
-with a proof by Eric Rowell in Appendix A. The Lean proof uses a shorter
-centralizer argument and builds on the Canon library in
+This repository contains a Lean 4 proof of the peeling-off conjecture for
+braided fusion categories over $\mathbb C$. The conjecture is stated in
+[*Note on proliferation transitions of non-Abelian anyons*](https://arxiv.org/abs/2608.20604).
+
+The formalization is based on a variant of the proof given by Eric Rowell. It uses a centralizer argument and builds on the Canon library in
 [Quantum topology in Lean](https://github.com/formal-math-library/quantum-topology).
 
 ## The theorem
@@ -85,8 +85,8 @@ import PeelingOff
 ## Citation and license
 
 Use [CITATION.cff](CITATION.cff) for the formalization and record the commit
-you checked with `git rev-parse HEAD`. For the mathematical argument, cite
-the paper and appendix linked above.
+you checked with `git rev-parse HEAD`. For the original statement of the
+conjecture, cite the paper linked above.
 
 This repository is licensed under the [Apache License 2.0](LICENSE).
 [NOTICE](NOTICE) credits the Canon code adapted for the Schauenburg comparison.
